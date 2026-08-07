@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Pet-i 2D Kawaii: Mascotes e Dragões 2D Fofos com Física de Gravidade, Alimentação e Menu Secreto por Triplo Clique!">
+  <meta name="theme-color" content="#0f172a">
+  <title>Pet-i 2D | Mascotes & Dragões Fofos Kawaii</title>
+  
+  <!-- Fontes Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Estilos da Aplicação -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-cozy">
+
+  <!-- Canvas Principal de Física 2D Kawaii -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Dica Inicial (Clique 3 vezes no Pet) -->
+  <div id="dragHint" class="drag-hint animate-bounce">
+    <div class="hint-icon">⭐</div>
+    <span>Dica: Dê 3 toques rápidos no Pet Fofo para abrir o Menu Secreto!</span>
+  </div>
+
+  <!-- Overlay UI Superior (Status Kawaii 2D) -->
+  <header class="app-header">
+    <div class="brand glass-card">
+      <div class="logo-icon">🐾</div>
+      <h1>Pet-i <span class="badge kawaii-badge">Kawaii 2D</span></h1>
+    </div>
+
+    <div class="header-actions">
+      <button id="soundToggleBtn" class="icon-btn" title="Alternar Som" aria-label="Alternar Som">
+        <span class="btn-icon">🔊</span>
+      </button>
+      <button id="fullscreenBtn" class="icon-btn" title="Modo Tela Cheia" aria-label="Modo Tela Cheia">
+        <span class="btn-icon">⛶</span>
+      </button>
+      <button id="resetPosBtn" class="icon-btn" title="Centralizar Mascote" aria-label="Centralizar Mascote">
+        <span class="btn-icon">🎯</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Indicadores de Humor/Status Kawaii -->
+  <div class="pet-stats-container">
+    <div class="stat-pill glass-card" title="Felicidade">
+      <span class="stat-emoji">❤️</span>
+      <div class="stat-bar-bg">
+        <div id="happinessBar" class="stat-bar-fill heart-fill" style="width: 85%;"></div>
+      </div>
+    </div>
+    <div class="stat-pill glass-card" title="Energia">
+      <span class="stat-emoji">⚡</span>
+      <div class="stat-bar-bg">
+        <div id="energyBar" class="stat-bar-fill energy-fill" style="width: 90%;"></div>
+      </div>
+    </div>
+    <div class="stat-pill glass-card" title="Fome">
+      <span class="stat-emoji">🍖</span>
+      <div class="stat-bar-bg">
+        <div id="hungerBar" class="stat-bar-fill hunger-fill" style="width: 70%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botão Flutuante do Menu Secreto (Surge com 3 cliques no Pet) -->
+  <button id="petMenuTriggerBtn" class="secret-menu-btn pulse-glow hidden">
+    <span class="secret-btn-icon">🎒</span>
+    <span class="secret-btn-label">MOCHILA KAWAII</span>
+  </button>
+
+  <!-- Barra de Ferramentas Inferior (Inicialmente Oculta) -->
+  <nav id="bottomToolbar" class="bottom-toolbar glass-card hidden" aria-label="Controles do Mascote">
+    
+    <!-- Botão Fechar Menu -->
+    <button id="closeMenuBtn" class="tool-btn close-btn" title="Fechar Menu">
+      <span class="tool-icon">❌</span>
+      <span class="tool-label">Fechar</span>
+    </button>
+
+    <!-- Botão Mascotes 2D -->
+    <button class="tool-btn active" data-panel="panelMascots" id="btnMascots">
+      <span class="tool-icon">🐱</span>
+      <span class="tool-label">Mascotes</span>
+    </button>
+
+    <!-- Botão Emoções/Animações -->
+    <button class="tool-btn" data-panel="panelEmotions" id="btnEmotions">
+      <span class="tool-icon">🎭</span>
+      <span class="tool-label">Expressões</span>
+    </button>
+
+    <!-- Botão Comidas -->
+    <button class="tool-btn" data-panel="panelFood" id="btnFood">
+      <span class="tool-icon">🍗</span>
+      <span class="tool-label">Comidas</span>
+    </button>
+
+    <!-- Botão Brinquedos -->
+    <button class="tool-btn" data-panel="panelToys" id="btnToys">
+      <span class="tool-icon">🎾</span>
+      <span class="tool-label">Brinquedos</span>
+    </button>
+
+    <!-- Botão Cenários -->
+    <button class="tool-btn" data-panel="panelEnvironments" id="btnEnv">
+      <span class="tool-icon">🎨</span>
+      <span class="tool-label">Cenários</span>
+    </button>
+  </nav>
+
+  <!-- Painéis Expansíveis de Opções (Glassmorphism Kawaii) -->
+  <div id="panelsContainer" class="panels-container hidden">
+    
+    <!-- Painel de Seleção de Mascotes 2D Fofos -->
+    <section id="panelMascots" class="option-panel active">
+      <h2 class="panel-title">Mascotes 2D Fofos (Kawaii Chibi)</h2>
+      <div class="grid-options">
+        <button class="option-card active" data-character="dragon_a">
+          <div class="option-preview">🐲</div>
+          <div class="option-info">
+            <span class="option-name">Draco Asa Verde</span>
+            <span class="option-desc">Dragão Azul com Asas Verdes</span>
+          </div>
+        </button>
+
+        <button class="option-card" data-character="dragon_b">
+          <div class="option-preview">🐉</div>
+          <div class="option-info">
+            <span class="option-name">Ignis Chamas</span>
+            <span class="option-desc">Dragão Azul Lateral</span>
+          </div>
+        </button>
+
+        <button class="option-card" data-character="dragon_c">
+          <div class="option-preview">🔥</div>
+          <div class="option-info">
+            <span class="option-name">Shadow Fogo</span>
+            <span class="option-desc">Dragão das Chamas</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Painel de Animações / Emoções 2D -->
+    <section id="panelEmotions" class="option-panel">
+      <h2 class="panel-title">Testar Expressões 2D</h2>
+      <div class="grid-options">
+        <button class="action-card emotion-btn" data-emotion="falling">
+          <div class="option-preview">🪂</div>
+          <div class="option-info">
+            <span class="option-name">Caindo</span>
+            <span class="option-desc">Asinhas Bate-Bate</span>
+          </div>
+        </button>
+
+        <button class="action-card emotion-btn" data-emotion="hungry">
+          <div class="option-preview">🍗</div>
+          <div class="option-info">
+            <span class="option-name">Com Fome</span>
+            <span class="option-desc">Balão 💭 + Barulhinho</span>
+          </div>
+        </button>
+
+        <button class="action-card emotion-btn" data-emotion="sad">
+          <div class="option-preview">😭</div>
+          <div class="option-info">
+            <span class="option-name">Triste</span>
+            <span class="option-desc">Lágrimas 💧 + Nuvem</span>
+          </div>
+        </button>
+
+        <button class="action-card emotion-btn" data-emotion="happy">
+          <div class="option-preview">🥰</div>
+          <div class="option-info">
+            <span class="option-name">Feliz</span>
+            <span class="option-desc">Pulinhos + Corações</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Painel de Alimentação -->
+    <section id="panelFood" class="option-panel">
+      <h2 class="panel-title">Alimentar seu Pet 2D</h2>
+      <div class="grid-options">
+        <button class="food-card action-card" data-food="coxinha">
+          <div class="option-preview">🍗</div>
+          <div class="option-info">
+            <span class="option-name">Coxinha</span>
+            <span class="option-desc">+20 Fome</span>
+          </div>
+        </button>
+
+        <button class="food-card action-card" data-food="pizza">
+          <div class="option-preview">🍕</div>
+          <div class="option-info">
+            <span class="option-name">Pizza</span>
+            <span class="option-desc">+30 Fome</span>
+          </div>
+        </button>
+
+        <button class="food-card action-card" data-food="fish">
+          <div class="option-preview">🐟</div>
+          <div class="option-info">
+            <span class="option-name">Peixinho</span>
+            <span class="option-desc">+25 Fome</span>
+          </div>
+        </button>
+
+        <button class="food-card action-card" data-food="burger">
+          <div class="option-preview">🍔</div>
+          <div class="option-info">
+            <span class="option-name">Hambúrguer</span>
+            <span class="option-desc">+35 Fome</span>
+          </div>
+        </button>
+
+        <button class="food-card action-card" data-food="apple">
+          <div class="option-preview">🍎</div>
+          <div class="option-info">
+            <span class="option-name">Maçã Doce</span>
+            <span class="option-desc">+15 Fome</span>
+          </div>
+        </button>
+
+        <button class="food-card action-card" data-food="cake">
+          <div class="option-preview">🍰</div>
+          <div class="option-info">
+            <span class="option-name">Bolo Fofo</span>
+            <span class="option-desc">+40 Felicidade</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Painel de Brinquedos -->
+    <section id="panelToys" class="option-panel">
+      <h2 class="panel-title">Brinquedos & Itens</h2>
+      <div class="grid-options">
+        <button id="spawnBallBtn" class="action-card">
+          <div class="option-preview">🎾</div>
+          <span class="option-name">Bola Quicante</span>
+        </button>
+
+        <button id="clearItemsBtn" class="action-card danger">
+          <div class="option-preview">🧹</div>
+          <span class="option-name">Limpar Tela</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Painel de Cenários Fofos -->
+    <section id="panelEnvironments" class="option-panel">
+      <h2 class="panel-title">Cenários Fofos</h2>
+      <div class="grid-options">
+        <button class="env-card active" data-env="cozy">
+          <div class="env-color cozy-bg"></div>
+          <span class="option-name">Quarto Fofinho</span>
+        </button>
+        <button class="env-card" data-env="cyberpunk">
+          <div class="env-color cyberpunk-bg"></div>
+          <span class="option-name">Neon Pastel</span>
+        </button>
+        <button class="env-card" data-env="forest">
+          <div class="env-color forest-bg"></div>
+          <span class="option-name">Jardim Mágico</span>
+        </button>
+        <button class="env-card" data-env="space">
+          <div class="env-color space-bg"></div>
+          <span class="option-name">Céu Estelar</span>
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="toast hidden">
+    <span id="toastIcon">✨</span>
+    <span id="toastMessage">Mensagem</span>
+  </div>
+
+  <!-- Script Principal da Aplicação 2D Kawaii -->
+  <script src="app.js"></script>
+</body>
+</html>
